@@ -11,6 +11,7 @@
      * To take skins from the official server enter: "http://agar.io/skins/"
      */
     var SKIN_URL = "/skins/";//skins folder
+    wHandle.SKIN_URL = SKIN_URL;
 
 
     var touchX, touchY,
@@ -618,7 +619,7 @@
         if (from < 0) from = 0;
         for (var i = 0; i < (len - from); i++) {
             var chatName = new UText(18, chatBoard[i + from].color);
-            chatName.setValue(chatBoard[i + from].name);
+            chatName.setValue(sanitizeName(chatBoard[i + from].name));
             var width = chatName.getWidth();
             var a = chatName.render();
             ctx.drawImage(a, 15, chatCanvas.height / scaleFactor - 24 * (len - i - from));
@@ -1021,12 +1022,12 @@
                 var b;
                 if (null == teamScores) {
                     for (ctx.font = "20px Ubuntu", b = 0; b < leaderBoard.length; ++b) {
-                        c = leaderBoard[b].name || "An unnamed cell";
+                        c = sanitizeName(leaderBoard[b].name) || "An unnamed cell";
                         if (!showName) {
                             (c = "An unnamed cell");
                         }
                         if (-1 != nodesOnScreen.indexOf(leaderBoard[b].id)) {
-                            playerCells[0].name && (c = playerCells[0].name);
+                            playerCells[0].name && (c = sanitizeName(playerCells[0].name));
                             ctx.fillStyle = "#FFAAAA";
                             if (!noRanking) {
                                 c = b + 1 + ". " + c;
@@ -1060,7 +1061,7 @@
         var lines = ["Placement,Points,Name"];
         for (var i = 0; i < leaderBoard.length; i++) {
             var entry = leaderBoard[i];
-            var name = entry.name || "An unnamed cell";
+            var name = sanitizeName(entry.name) || "An unnamed cell";
             var points = entry.score !== undefined ? entry.score : "";
             lines.push((i + 1) + "," + points + "," + name.replace(/,/g, ""));
         }
@@ -1153,7 +1154,11 @@
     wHandle.isSpectating = false;
     wHandle.setNick = function (arg) {
         hideOverlays();
-        userNickName = arg;
+        var nick = arg;
+        if (wHandle.selectedSkin) {
+            nick = '[' + wHandle.selectedSkin + ']' + nick;
+        }
+        userNickName = nick;
         sendNickName();
         userScore = 0
     };
@@ -1260,6 +1265,15 @@
         knownNameDict = "poland;usa;china;russia;canada;australia;spain;brazil;germany;ukraine;france;sweden;hitler;north korea;south korea;japan;united kingdom;earth;greece;latvia;lithuania;estonia;finland;norway;cia;maldivas;austria;nigeria;reddit;yaranaika;confederate;9gag;indiana;4chan;italy;bulgaria;tumblr;2ch.hk;hong kong;portugal;jamaica;german empire;mexico;sanik;switzerland;croatia;chile;indonesia;bangladesh;thailand;iran;iraq;peru;moon;botswana;bosnia;netherlands;european union;taiwan;pakistan;hungary;satanist;qing dynasty;matriarchy;patriarchy;feminism;ireland;texas;facepunch;prodota;cambodia;steam;piccolo;india;kc;denmark;quebec;ayy lmao;sealand;bait;tsarist russia;origin;vinesauce;stalin;belgium;luxembourg;stussy;prussia;8ch;argentina;scotland;sir;romania;belarus;wojak;doge;nasa;byzantium;imperial japan;french kingdom;somalia;turkey;mars;pokerface;8;irs;receita federal;facebook".split(";"),
         knownNameDict_noDisp = ["8", "nasa"],
         ib = ["_canvas'blob"];
+    wHandle.knownNameDict = knownNameDict;
+    function sanitizeName(name) {
+        if (!name) return "";
+        var start = name.indexOf('['), end = name.indexOf(']');
+        if (start != -1 && end != -1 && end > start) {
+            return name.slice(end + 1);
+        }
+        return name;
+    }
     Cell.prototype = {
         id: 0,
         points: null,
@@ -1309,13 +1323,13 @@
         },
         setName: function (a) {
             if (this.name = a) {
+                var displayName = sanitizeName(a);
                 if (null == this.nameCache) {
                     this.nameCache = new UText(this.getNameSize(), "#FFFFFF", true, "#000000");
-                    this.nameCache.setValue(this.name);
                 } else {
                     this.nameCache.setSize(this.getNameSize());
-                    this.nameCache.setValue(this.name);
                 }
+                this.nameCache.setValue(displayName);
             }
         },
         createPoints: function () {
@@ -1510,7 +1524,7 @@
                     var b = ~~this.y;
                     if ((showName || c) && this.name && this.nameCache && (null == e || -1 == knownNameDict_noDisp.indexOf(skinName))) {
                         ncache = this.nameCache;
-                        ncache.setValue(this.name);
+                        ncache.setValue(sanitizeName(this.name));
                         ncache.setSize(this.getNameSize());
                         var ratio = Math.ceil(10 * viewZoom) / 10;
                         ncache.setScale(ratio);
@@ -1730,7 +1744,7 @@
         function renderFavicon() {
             if (0 < playerCells.length) {
                 redCell.color = playerCells[0].color;
-                redCell.setName(playerCells[0].name);
+                redCell.setName(sanitizeName(playerCells[0].name));
             }
             ctx.clearRect(0, 0, 32, 32);
             ctx.save();

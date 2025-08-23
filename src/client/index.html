@@ -52,19 +52,27 @@
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-spectate, .btn-skin {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 72%;
         float: left;
     }
 
     .btn-settings {
         width: 13%;
         float: right;
+    }
+
+    .btn-skin {
+        width: 13%;
+        float: right;
+        background-size: cover;
+        border-radius: 50%;
+        padding: 0;
     }
 
     .btn-spectate {
@@ -205,6 +213,7 @@
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button id="skinBtn" class="btn btn-default btn-skin"></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -254,6 +263,47 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
             if (!isSpectating) setNick(document.getElementById('nick').value);
         }
     });
+
+    var availableSkins = [];
+    window.selectedSkin = '';
+
+    function updateSkinBtn() {
+        if (window.selectedSkin) {
+            $('#skinBtn').css('background-image', 'url(' + SKIN_URL + window.selectedSkin + '.png)');
+        } else {
+            $('#skinBtn').css('background-image', 'none');
+        }
+    }
+
+    function loadSkins() {
+        if (!window.knownNameDict) return;
+        var checks = [];
+        window.knownNameDict.forEach(function(name) {
+            checks.push(new Promise(function(resolve) {
+                var img = new Image();
+                img.onload = function() { availableSkins.push(name); resolve(); };
+                img.onerror = function() { resolve(); };
+                img.src = SKIN_URL + name + '.png';
+            }));
+        });
+        Promise.all(checks).then(function() {
+            if (availableSkins.length > 0) {
+                window.selectedSkin = availableSkins[0];
+                updateSkinBtn();
+            }
+        });
+    }
+
+    $('#skinBtn').click(function() {
+        if (availableSkins.length > 0) {
+            var idx = availableSkins.indexOf(window.selectedSkin);
+            window.selectedSkin = availableSkins[(idx + 1) % availableSkins.length];
+            updateSkinBtn();
+        }
+        return false;
+    });
+
+    $(document).ready(loadSkins);
 </script>
 
 
