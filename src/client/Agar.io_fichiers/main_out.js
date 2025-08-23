@@ -522,7 +522,7 @@
                 a.globalAlpha = 1;
                 a.fillStyle = "#FFFFFF";
                 c = null;
-                c = "Leaderboard";
+                c = "Score";
                 a.font = "30px Ubuntu";
                 a.fillText(c, 100 - a.measureText(c).width /
                     2, 40);

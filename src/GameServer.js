@@ -393,7 +393,7 @@ $(document).on('keyup', function(input) {
             <div class="form-group">
                 <button  type="submit" id="playBtn"
                         onclick="setNick(document.getElementById('nick').value); return false;"
-                        class="btn btn-play btn-primary btn-needs-server">Play
+                        class="btn btn-play btn-primary btn-needs-server">Jouer
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
@@ -405,19 +405,19 @@ $(document).on('keyup', function(input) {
                     <br clear="both"/>
                 </div>
                 <div style="margin: 6px;">
-                    <label><input type="checkbox" onchange="setNames(!$(this).is(':checked'));"> No names</label>
-                    <label><input type="checkbox" onchange="setDarkTheme($(this).is(':checked'));" checked> Dark Theme</label>
-                    <label><input type="checkbox" onchange="setColors($(this).is(':checked'));"> No colors</label>
-                    <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Show mass</label>
+                    <label><input type="checkbox" onchange="setNames(!$(this).is(':checked'));"> Pas de pseudo</label>
+                    <label><input type="checkbox" onchange="setDarkTheme($(this).is(':checked'));" checked> Thème Sombre</label>
+                    <label><input type="checkbox" onchange="setColors($(this).is(':checked'));"> Sans couleurs</label>
+                    <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
         </form>
         <div id="instructions">
             <hr/>
             <center><span class="text-muted">
-Move your mouse to control your cell<br/>
-Press <b>Space</b> to split<br/>
-Press <b>W</b> to eject some mass<br/>
+Déplace ta souris pour contrôler ta cellule<br/>
+Appuie sur <b>Espace</b> pour te diviser<br/>
+Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 </span></center>
         </div>
         <hr/>
@@ -432,7 +432,7 @@ Press <b>W</b> to eject some mass<br/>
     </div>
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
-<input type="text" id="chat_textbox" maxlength="200" placeholder="Press Enter to chat!"/>
+<input type="text" id="chat_textbox" maxlength="200" placeholder="Appuie sur Enter pour chatter !"/>
 
 <div style="font-family:'Ubuntu'">&nbsp;</div>
 
