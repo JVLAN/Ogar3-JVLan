@@ -13,7 +13,8 @@
     var SKIN_URL = "/skins/";//skins folder
 
 
-    var touchX, touchY,
+    var selectedSkin = null,
+        touchX, touchY,
     // is this running in a touch capable environment?
         touchable = 'createTouch' in document,
         touches = []; // array of touch vectors
@@ -618,7 +619,7 @@
         if (from < 0) from = 0;
         for (var i = 0; i < (len - from); i++) {
             var chatName = new UText(18, chatBoard[i + from].color);
-            chatName.setValue(chatBoard[i + from].name);
+            chatName.setValue(stripSkinPrefix(chatBoard[i + from].name));
             var width = chatName.getWidth();
             var a = chatName.render();
             ctx.drawImage(a, 15, chatCanvas.height / scaleFactor - 24 * (len - i - from));
@@ -1021,12 +1022,12 @@
                 var b;
                 if (null == teamScores) {
                     for (ctx.font = "20px Ubuntu", b = 0; b < leaderBoard.length; ++b) {
-                        c = leaderBoard[b].name || "An unnamed cell";
+                        c = stripSkinPrefix(leaderBoard[b].name || "An unnamed cell");
                         if (!showName) {
-                            (c = "An unnamed cell");
+                            c = "An unnamed cell";
                         }
                         if (-1 != nodesOnScreen.indexOf(leaderBoard[b].id)) {
-                            playerCells[0].name && (c = playerCells[0].name);
+                            playerCells[0].name && (c = stripSkinPrefix(playerCells[0].name));
                             ctx.fillStyle = "#FFAAAA";
                             if (!noRanking) {
                                 c = b + 1 + ". " + c;
@@ -1060,7 +1061,7 @@
         var lines = ["Placement,Points,Name"];
         for (var i = 0; i < leaderBoard.length; i++) {
             var entry = leaderBoard[i];
-            var name = entry.name || "An unnamed cell";
+            var name = stripSkinPrefix(entry.name) || "An unnamed cell";
             var points = entry.score !== undefined ? entry.score : "";
             lines.push((i + 1) + "," + points + "," + name.replace(/,/g, ""));
         }
@@ -1151,9 +1152,19 @@
     var wCanvas = document.createElement("canvas");
     var playerStat = null;
     wHandle.isSpectating = false;
+    wHandle.setSkin = function (name) {
+        selectedSkin = name;
+    };
+    function stripSkinPrefix(name) {
+        if (name && name.charAt(0) === '[') {
+            var end = name.indexOf(']');
+            if (end !== -1) return name.slice(end + 1);
+        }
+        return name;
+    }
     wHandle.setNick = function (arg) {
         hideOverlays();
-        userNickName = arg;
+        userNickName = selectedSkin ? "[" + selectedSkin + "]" + arg : arg;
         sendNickName();
         userScore = 0
     };
@@ -1210,46 +1221,6 @@
     };
     wHandle.connect = wsConnect;
 
-    //This part is for loading custon skins
-    var data = {"action": "test"};
-    var response = null;
-    wjQuery.ajax({
-        type: "POST",
-        dataType: "json",
-        url: "checkdir.php", //Relative or absolute path to response.php file
-        data: data,
-        success: function (data) {
-            //alert(data["names"]);
-            response = JSON.parse(data["names"]);
-        }
-    });
-
-
-    var interval1Id = setInterval(function () {
-        //console.log("logging every 5 seconds");
-        //console.log(Aa);
-
-        wjQuery.ajax({
-            type: "POST",
-            dataType: "json",
-            url: "checkdir.php", //Relative or absolute path to response.php file
-            data: data,
-            success: function (data) {
-                //alert(data["names"]);
-                response = JSON.parse(data["names"]);
-            }
-        });
-        //console.log(response);
-        for (var i = 0; i < response.length; i++) {
-            //console.log(response[insert]);
-            if (-1 == knownNameDict.indexOf(response[i])) {
-                knownNameDict.push(response[i]);
-                //console.log("Add:"+response[i]);
-            }
-        }
-    }, 15000);
-
-
     var delay = 500,
         oldX = -1,
         oldY = -1,
@@ -1257,9 +1228,10 @@
         z = 1,
         scoreText = null,
         skins = {},
-        knownNameDict = "poland;usa;china;russia;canada;australia;spain;brazil;germany;ukraine;france;sweden;hitler;north korea;south korea;japan;united kingdom;earth;greece;latvia;lithuania;estonia;finland;norway;cia;maldivas;austria;nigeria;reddit;yaranaika;confederate;9gag;indiana;4chan;italy;bulgaria;tumblr;2ch.hk;hong kong;portugal;jamaica;german empire;mexico;sanik;switzerland;croatia;chile;indonesia;bangladesh;thailand;iran;iraq;peru;moon;botswana;bosnia;netherlands;european union;taiwan;pakistan;hungary;satanist;qing dynasty;matriarchy;patriarchy;feminism;ireland;texas;facepunch;prodota;cambodia;steam;piccolo;india;kc;denmark;quebec;ayy lmao;sealand;bait;tsarist russia;origin;vinesauce;stalin;belgium;luxembourg;stussy;prussia;8ch;argentina;scotland;sir;romania;belarus;wojak;doge;nasa;byzantium;imperial japan;french kingdom;somalia;turkey;mars;pokerface;8;irs;receita federal;facebook".split(";"),
-        knownNameDict_noDisp = ["8", "nasa"],
+        knownNameDict = "1jvlandark;1jvlanwhite;1switzerland;2ch.hk;8;8ch;9gag;argentina;austria;ayy-lmao;bait;bangladesh;belgium;blank;bosnia;botswana;brazil;bulba;bulgaria;byzantium;cambodia;canada;char;chile;china;cia;croatia;cuba;denmark;doge;earth;estonia;european-union;facebook;facepunch;france;germany;greece;hong-kong;hungary;imperial-japan;india;indiana;indonesia;ireland;italy;jamaica;japan;latvia;lithuania;luxembourg;maldivas;mansuy;mars;mexico;minhvu;moon;nasa;netherlands;nigeria;north-korea;norway;origin;pakistan;peru;piccolo;pika;pokerface;poland;portugal;prussia;qing-dynasty;quebec;reddit;romania;russia;sanik;scotland;sealand;sir;somalia;south-korea;spain;squi;statik;steam;stussy;sweden;taiwan;texas;thailand;tumblr;turkey;ukraine;united-kingdom;usa;venezuela;wojak;yaranaika".split(";"),
+        knownNameDict_noDisp = knownNameDict.filter(function(name) { return "blank" !== name; }),
         ib = ["_canvas'blob"];
+    wHandle.knownNameDict = knownNameDict;
     Cell.prototype = {
         id: 0,
         points: null,
@@ -1510,7 +1482,7 @@
                     var b = ~~this.y;
                     if ((showName || c) && this.name && this.nameCache && (null == e || -1 == knownNameDict_noDisp.indexOf(skinName))) {
                         ncache = this.nameCache;
-                        ncache.setValue(this.name);
+                        ncache.setValue(stripSkinPrefix(this.name));
                         ncache.setSize(this.getNameSize());
                         var ratio = Math.ceil(10 * viewZoom) / 10;
                         ncache.setScale(ratio);

@@ -103,10 +103,24 @@ GameServer.prototype.start = function() {
     
     
     var serve = serveStatic(__dirname);
-    
+
     var hserver = http.createServer(function(req, res){
-      var done = finalhandler(req, res)
-      serve(req, res, done)
+      if (req.url === '/skinlist') {
+        fs.readdir(__dirname + '/skins', function(err, files) {
+          if (err) {
+            res.writeHead(500);
+            res.end('[]');
+            return;
+          }
+          var list = files.filter(function(f){ return /\.png$/i.test(f); })
+                          .map(function(f){ return f.replace(/\.png$/i,''); });
+          res.setHeader('Content-Type','application/json');
+          res.end(JSON.stringify(list));
+        });
+      } else {
+        var done = finalhandler(req, res)
+        serve(req, res, done)
+      }
     });
     if(this.multi){
     hserver.listen(this.port);
@@ -244,13 +258,13 @@ $(document).on('keyup', function(input) {
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-skin, .btn-spectate {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 70%;
         float: left;
     }
 
@@ -259,9 +273,43 @@ $(document).on('keyup', function(input) {
         float: right;
     }
 
+    .btn-skin {
+        width: 13%;
+        float: right;
+        margin-right: 2%;
+    }
+
     .btn-spectate {
         display: block;
         float: right;
+    }
+
+    #skinPicker {
+        display: none;
+        margin: 6px;
+        text-align: center;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+    #skinPicker .skin-option {
+        width: 50px;
+        height: 50px;
+        padding: 0;
+        margin: 2px;
+        border: none;
+        background: transparent;
+    }
+
+    #skinPicker .skin-option img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+    }
+
+    #skinPicker .skin-option.selected {
+        box-shadow: 0 0 0 2px #00f;
+        border-radius: 50%;
     }
 
     #adsBottom {
@@ -395,8 +443,9 @@ $(document).on('keyup', function(input) {
                         onclick="setNick(document.getElementById('nick').value); return false;"
                         class="btn btn-play btn-primary btn-needs-server">Jouer
                 </button>
-                <button onclick="$('#settings, #instructions').toggle();return false;"
+                <button onclick="$('#settings, #instructions').toggle();$('#skinPicker').hide();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button id="skinBtn" class="btn btn-info btn-skin"><i class="glyphicon glyphicon-adjust"></i></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -411,6 +460,7 @@ $(document).on('keyup', function(input) {
                     <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
+            <div id="skinPicker" style="display:none;"></div>
         </form>
         <div id="instructions">
             <hr/>
@@ -440,6 +490,33 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 </body>
 
 <script type="text/javascript">
+    var availableSkins = [];
+    $.get('/skinlist', function(data){
+        availableSkins = data;
+        data.forEach(function(s){
+            if (window.knownNameDict.indexOf(s) === -1) window.knownNameDict.push(s);
+        });
+        var list = ['blank'].concat(data.filter(function(s){ return s !== 'blank'; }));
+        var picker = $('#skinPicker').empty();
+        list.forEach(function(s){
+            var btn = $('<button>').attr('type','button').addClass('skin-option').data('skin', s === 'blank' ? null : s);
+            if (s === 'blank') btn.addClass('selected');
+            btn.append($('<img>').attr('src','/skins/' + s + '.png'));
+            picker.append(btn);
+        });
+    });
+    $('#skinBtn').click(function(e){
+        e.preventDefault();
+        $('#skinPicker, #instructions').toggle();
+        $('#settings').hide();
+    });
+    $('#skinPicker').on('click', '.skin-option', function(e){
+        e.preventDefault();
+        var skin = $(this).data('skin');
+        setSkin(skin);
+        $('#skinPicker .skin-option').removeClass('selected');
+        $(this).addClass('selected');
+    });
     $('input').keypress(function(e) {
         if (e.which == '13') {
             e.preventDefault();
