@@ -1001,7 +1001,7 @@
 
                 ctx.globalAlpha = 1;
                 ctx.fillStyle = "#FFFFFF";
-                var c = "Leaderboard";
+                var c = "Score";
                 ctx.font = "30px Ubuntu";
                 ctx.fillText(c, 100 - ctx.measureText(c).width / 2, 40);
                 var b;
