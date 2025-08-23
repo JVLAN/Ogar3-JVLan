@@ -305,6 +305,12 @@ $(document).on('keyup', function(input) {
         border-radius: 50%;
     }
 
+    #skinPicker .skin-option.selected {
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-sizing: border-box;
+    }
+
     #adsBottom {
         position: absolute;
         left: 0;
@@ -492,7 +498,8 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
         var list = ['blank'].concat(data.filter(function(s){ return s !== 'blank'; }));
         var picker = $('#skinPicker').empty();
         list.forEach(function(s){
-            var btn = $('<button>').addClass('skin-option').data('skin', s === 'blank' ? null : s);
+            var btn = $('<button>').attr('type','button').addClass('skin-option').data('skin', s === 'blank' ? null : s);
+            if (s === 'blank') btn.addClass('selected');
             btn.append($('<img>').attr('src','/skins/' + s + '.png'));
             picker.append(btn);
         });
@@ -502,13 +509,14 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
         $('#skinPicker, #instructions').toggle();
         $('#settings').hide();
     });
-    $('#skinPicker').on('click', '.skin-option', function(){
+    $('#skinPicker').on('click', '.skin-option', function(e){
+        e.preventDefault();
         var skin = $(this).data('skin');
         var img = skin ? '/skins/' + skin + '.png' : '/skins/blank.png';
         $('#skinPreview').attr('src', img);
         setSkin(skin);
-        $('#skinPicker').hide();
-        $('#instructions').show();
+        $('#skinPicker .skin-option').removeClass('selected');
+        $(this).addClass('selected');
     });
     $('input').keypress(function(e) {
         if (e.which == '13') {
