@@ -257,7 +257,12 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 <script type="text/javascript">
     var availableSkins = [];
     var skinIndex = -1;
-    $.get('/skinlist', function(data){ availableSkins = data; });
+    $.get('/skinlist', function(data){
+        availableSkins = data;
+        data.forEach(function(s){
+            if (knownNameDict.indexOf(s) === -1) knownNameDict.push(s);
+        });
+    });
     $('#skinBtn').click(function(e){
         e.preventDefault();
         if (!availableSkins.length) return;

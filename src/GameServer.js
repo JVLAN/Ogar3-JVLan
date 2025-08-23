@@ -258,17 +258,17 @@ $(document).on('keyup', function(input) {
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-skin, .btn-spectate {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 72%;
         float: left;
     }
 
-    .btn-settings {
+    .btn-settings, .btn-skin {
         width: 13%;
         float: right;
     }
@@ -276,6 +276,12 @@ $(document).on('keyup', function(input) {
     .btn-spectate {
         display: block;
         float: right;
+    }
+
+    .btn-skin img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
     }
 
     #adsBottom {
@@ -411,6 +417,7 @@ $(document).on('keyup', function(input) {
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button id="skinBtn" class="btn btn-info btn-skin"><img id="skinPreview"/></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -454,6 +461,27 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 </body>
 
 <script type="text/javascript">
+    var availableSkins = [];
+    var skinIndex = -1;
+    $.get('/skinlist', function(data){
+        availableSkins = data;
+        data.forEach(function(s){
+            if (knownNameDict.indexOf(s) === -1) knownNameDict.push(s);
+        });
+    });
+    $('#skinBtn').click(function(e){
+        e.preventDefault();
+        if (!availableSkins.length) return;
+        skinIndex = (skinIndex + 1) % (availableSkins.length + 1);
+        if (skinIndex === 0) {
+            $('#skinPreview').attr('src','');
+            setSkin(null);
+        } else {
+            var s = availableSkins[skinIndex-1];
+            $('#skinPreview').attr('src','/skins/' + s + '.png');
+            setSkin(s);
+        }
+    });
     $('input').keypress(function(e) {
         if (e.which == '13') {
             e.preventDefault();
