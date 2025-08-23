@@ -1164,6 +1164,13 @@
         return name;
     }
     wHandle.setNick = function (arg) {
+        if (!arg.trim()) {
+            var nickField = document.getElementById('nick');
+            if (nickField) nickField.style.border = '2px solid red';
+            return;
+        }
+        var nickField = document.getElementById('nick');
+        if (nickField) nickField.style.border = '';
         hideOverlays();
         userNickName = selectedSkin ? "[" + selectedSkin + "]" + arg : arg;
         sendNickName();
