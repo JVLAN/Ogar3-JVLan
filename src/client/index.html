@@ -52,19 +52,27 @@
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-skin, .btn-spectate {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 72%;
         float: left;
     }
 
-    .btn-settings {
+    .btn-settings, .btn-skin {
         width: 13%;
         float: right;
+    }
+
+    .skin-thumb {
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        margin: 2px;
+        cursor: pointer;
     }
 
     .btn-spectate {
@@ -205,6 +213,8 @@
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button id="skinBtn" onclick="toggleSkinList();return false;"
+                        class="btn btn-info btn-skin"><img id="skinBtnImg" src="" style="width:100%;height:100%;border-radius:50%;"/></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -219,6 +229,7 @@
                     <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
+            <div id="skinList" style="display:none;margin:6px;"></div>
         </form>
         <div id="instructions">
             <hr/>
@@ -243,8 +254,36 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 <input type="text" id="chat_textbox" maxlength="200" placeholder="Appuie sur Enter pour chatter !"/>
 
 <div style="font-family:'Ubuntu'">&nbsp;</div>
+<script type="text/javascript">
+    var selectedSkin = null;
 
+    function toggleSkinList() {
+        $('#skinList').toggle();
+    }
 
+    function loadSkins() {
+        $.getJSON('/skins/list', function(data) {
+            var container = $('#skinList').empty();
+            if (data.length > 0) {
+                selectedSkin = data[0];
+                $('#skinBtnImg').attr('src', SKIN_URL + data[0] + '.png');
+            }
+            data.forEach(function(name) {
+                var img = $('<img>').addClass('skin-thumb').attr('src', SKIN_URL + name + '.png').attr('alt', name);
+                img.click(function() {
+                    selectedSkin = name;
+                    $('#skinBtnImg').attr('src', SKIN_URL + name + '.png');
+                    $('#skinList').hide();
+                });
+                container.append(img);
+            });
+        });
+    }
+
+    $(document).ready(function() {
+        loadSkins();
+    });
+</script>
 </body>
 
 <script type="text/javascript">

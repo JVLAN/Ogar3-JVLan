@@ -2,6 +2,7 @@
 var WebSocket = require('ws');
 var fs = require("fs");
 var ini = require('./modules/ini.js');
+var path = require('path');
 
 // Project imports
 var Packet = require('./packet');
@@ -103,10 +104,25 @@ GameServer.prototype.start = function() {
     
     
     var serve = serveStatic(__dirname);
-    
+
     var hserver = http.createServer(function(req, res){
-      var done = finalhandler(req, res)
-      serve(req, res, done)
+      if (req.url === '/skins/list') {
+        fs.readdir(path.join(__dirname, 'skins'), function(err, files) {
+          if (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end('[]');
+            return;
+          }
+          var list = files.filter(function(f){ return f.endsWith('.png'); })
+                           .map(function(f){ return f.replace(/\.png$/, ''); });
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(list));
+        });
+      } else {
+        var done = finalhandler(req, res);
+        serve(req, res, done);
+      }
     });
     if(this.multi){
     hserver.listen(this.port);
@@ -244,19 +260,27 @@ $(document).on('keyup', function(input) {
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-skin, .btn-spectate {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 72%;
         float: left;
     }
 
-    .btn-settings {
+    .btn-settings, .btn-skin {
         width: 13%;
         float: right;
+    }
+
+    .skin-thumb {
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        margin: 2px;
+        cursor: pointer;
     }
 
     .btn-spectate {
@@ -397,6 +421,8 @@ $(document).on('keyup', function(input) {
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button id="skinBtn" onclick="toggleSkinList();return false;"
+                        class="btn btn-info btn-skin"><img id="skinBtnImg" src="" style="width:100%;height:100%;border-radius:50%;"/></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -411,6 +437,7 @@ $(document).on('keyup', function(input) {
                     <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
+            <div id="skinList" style="display:none;margin:6px;"></div>
         </form>
         <div id="instructions">
             <hr/>
@@ -436,6 +463,36 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 
 <div style="font-family:'Ubuntu'">&nbsp;</div>
 
+<script type="text/javascript">
+    var selectedSkin = null;
+
+    function toggleSkinList() {
+        $('#skinList').toggle();
+    }
+
+    function loadSkins() {
+        $.getJSON('/skins/list', function(data) {
+            var container = $('#skinList').empty();
+            if (data.length > 0) {
+                selectedSkin = data[0];
+                $('#skinBtnImg').attr('src', SKIN_URL + data[0] + '.png');
+            }
+            data.forEach(function(name) {
+                var img = $('<img>').addClass('skin-thumb').attr('src', SKIN_URL + name + '.png').attr('alt', name);
+                img.click(function() {
+                    selectedSkin = name;
+                    $('#skinBtnImg').attr('src', SKIN_URL + name + '.png');
+                    $('#skinList').hide();
+                });
+                container.append(img);
+            });
+        });
+    }
+
+    $(document).ready(function() {
+        loadSkins();
+    });
+</script>
 
 </body>
 
