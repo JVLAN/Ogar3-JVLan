@@ -619,7 +619,7 @@
         if (from < 0) from = 0;
         for (var i = 0; i < (len - from); i++) {
             var chatName = new UText(18, chatBoard[i + from].color);
-            chatName.setValue(chatBoard[i + from].name);
+            chatName.setValue(stripSkinPrefix(chatBoard[i + from].name));
             var width = chatName.getWidth();
             var a = chatName.render();
             ctx.drawImage(a, 15, chatCanvas.height / scaleFactor - 24 * (len - i - from));
@@ -1022,12 +1022,12 @@
                 var b;
                 if (null == teamScores) {
                     for (ctx.font = "20px Ubuntu", b = 0; b < leaderBoard.length; ++b) {
-                        c = leaderBoard[b].name || "An unnamed cell";
+                        c = stripSkinPrefix(leaderBoard[b].name || "An unnamed cell");
                         if (!showName) {
-                            (c = "An unnamed cell");
+                            c = "An unnamed cell";
                         }
                         if (-1 != nodesOnScreen.indexOf(leaderBoard[b].id)) {
-                            playerCells[0].name && (c = playerCells[0].name);
+                            playerCells[0].name && (c = stripSkinPrefix(playerCells[0].name));
                             ctx.fillStyle = "#FFAAAA";
                             if (!noRanking) {
                                 c = b + 1 + ". " + c;
@@ -1155,6 +1155,13 @@
     wHandle.setSkin = function (name) {
         selectedSkin = name;
     };
+    function stripSkinPrefix(name) {
+        if (name && name.charAt(0) === '[') {
+            var end = name.indexOf(']');
+            if (end !== -1) return name.slice(end + 1);
+        }
+        return name;
+    }
     wHandle.setNick = function (arg) {
         hideOverlays();
         userNickName = selectedSkin ? "[" + selectedSkin + "]" + arg : arg;
@@ -1475,7 +1482,7 @@
                     var b = ~~this.y;
                     if ((showName || c) && this.name && this.nameCache && (null == e || -1 == knownNameDict_noDisp.indexOf(skinName))) {
                         ncache = this.nameCache;
-                        ncache.setValue(this.name);
+                        ncache.setValue(stripSkinPrefix(this.name));
                         ncache.setSize(this.getNameSize());
                         var ratio = Math.ceil(10 * viewZoom) / 10;
                         ncache.setScale(ratio);

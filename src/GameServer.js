@@ -284,17 +284,13 @@ $(document).on('keyup', function(input) {
         border-radius: 50%;
     }
 
-    #skinMenu {
-        position: absolute;
+    #skinPicker {
         display: none;
-        background: #fff;
-        border: 1px solid #ccc;
-        padding: 5px;
-        border-radius: 5px;
-        z-index: 10;
+        margin: 6px;
+        text-align: center;
     }
 
-    #skinMenu .skin-option {
+    #skinPicker .skin-option {
         width: 40px;
         height: 40px;
         padding: 0;
@@ -303,7 +299,7 @@ $(document).on('keyup', function(input) {
         background: transparent;
     }
 
-    #skinMenu .skin-option img {
+    #skinPicker .skin-option img {
         width: 100%;
         height: 100%;
         border-radius: 50%;
@@ -440,7 +436,7 @@ $(document).on('keyup', function(input) {
                         onclick="setNick(document.getElementById('nick').value); return false;"
                         class="btn btn-play btn-primary btn-needs-server">Jouer
                 </button>
-                <button onclick="$('#settings, #instructions').toggle();return false;"
+                <button onclick="$('#settings, #instructions').toggle();$('#skinPicker').hide();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
                 <button id="skinBtn" class="btn btn-info btn-skin"><img id="skinPreview" src="/skins/blank.png"/></button>
                 <br clear="both"/>
@@ -457,6 +453,7 @@ $(document).on('keyup', function(input) {
                     <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
+            <div id="skinPicker" style="display:none;"></div>
         </form>
         <div id="instructions">
             <hr/>
@@ -482,8 +479,6 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 
 <div style="font-family:'Ubuntu'">&nbsp;</div>
 
-<div id="skinMenu"></div>
-
 
 </body>
 
@@ -495,32 +490,25 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
             if (window.knownNameDict.indexOf(s) === -1) window.knownNameDict.push(s);
         });
         var list = ['blank'].concat(data.filter(function(s){ return s !== 'blank'; }));
-        var menu = $('#skinMenu').empty();
+        var picker = $('#skinPicker').empty();
         list.forEach(function(s){
             var btn = $('<button>').addClass('skin-option').data('skin', s === 'blank' ? null : s);
             btn.append($('<img>').attr('src','/skins/' + s + '.png'));
-            menu.append(btn);
+            picker.append(btn);
         });
     });
     $('#skinBtn').click(function(e){
         e.preventDefault();
-        var btnOffset = $('#skinBtn').offset();
-        $('#skinMenu').css({top: btnOffset.top + $('#skinBtn').outerHeight(), left: btnOffset.left}).toggle();
+        $('#skinPicker, #instructions').toggle();
+        $('#settings').hide();
     });
-    $('#skinMenu').on('click', '.skin-option', function(){
+    $('#skinPicker').on('click', '.skin-option', function(){
         var skin = $(this).data('skin');
-        if (skin) {
-            $('#skinPreview').attr('src','/skins/' + skin + '.png');
-        } else {
-            $('#skinPreview').attr('src','/skins/blank.png');
-        }
+        var img = skin ? '/skins/' + skin + '.png' : '/skins/blank.png';
+        $('#skinPreview').attr('src', img);
         setSkin(skin);
-        $('#skinMenu').hide();
-    });
-    $(document).click(function(e){
-        if (!$(e.target).closest('#skinBtn, #skinMenu').length) {
-            $('#skinMenu').hide();
-        }
+        $('#skinPicker').hide();
+        $('#instructions').show();
     });
     $('input').keypress(function(e) {
         if (e.which == '13') {
