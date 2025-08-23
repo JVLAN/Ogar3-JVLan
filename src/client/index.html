@@ -52,17 +52,22 @@
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-settings, .btn-spectate, .btn-skin {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 72%;
         float: left;
     }
 
     .btn-settings {
+        width: 13%;
+        float: right;
+    }
+
+    .btn-skin {
         width: 13%;
         float: right;
     }
@@ -154,7 +159,16 @@
         background-repeat: no-repeat;
         background-size: contain;
         background-position: center center;
-    }</style>
+    }
+
+    .skin-option {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 3px;
+        cursor: pointer;
+    }
+    </style>
 </head>
 <body>
 <div id="fb-root"></div>
@@ -205,6 +219,8 @@
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button onclick="toggleSkinList();return false;"
+                        class="btn btn-info btn-skin"><i class="glyphicon glyphicon-picture"></i></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -219,6 +235,7 @@
                     <label><input type="checkbox" onchange="setShowMass($(this).is(':checked'));" checked> Afficher la masse</label>
                 </div>
             </div>
+            <div id="skinList" style="display:none; margin:6px;"></div>
         </form>
         <div id="instructions">
             <hr/>
@@ -248,6 +265,30 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 </body>
 
 <script type="text/javascript">
+    function toggleSkinList() {
+        $('#skinList').toggle();
+        $('#settings').hide();
+        if ($('#skinList').is(':visible')) {
+            $('#instructions').hide();
+        } else {
+            $('#instructions').show();
+        }
+        if ($('#skinList').is(':visible') && $('#skinList').is(':empty')) {
+            $.getJSON('/skins/list', function(data) {
+                var list = $('#skinList').empty();
+                data.forEach(function(name) {
+                    $('<img>').addClass('skin-option')
+                        .attr('src', '/skins/' + name + '.png')
+                        .attr('alt', name)
+                        .click(function () {
+                            var nick = $('#nick').val().replace(/^\[[^\]]*\]/, '');
+                            $('#nick').val('[' + name + ']' + nick);
+                        })
+                        .appendTo(list);
+                });
+            });
+        }
+    }
     $('input').keypress(function(e) {
         if (e.which == '13') {
             e.preventDefault();
