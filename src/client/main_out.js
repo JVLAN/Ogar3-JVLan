@@ -1002,8 +1002,9 @@
             if (null != teamScores || showName) {
                 lbCanvas = document.createElement("canvas");
                 var ctx = lbCanvas.getContext("2d"),
-                    boardLength = 60;
-                boardLength = null == teamScores ? boardLength + 24 * leaderBoard.length : boardLength + 180;
+                    boardLength = 60,
+                    displayCount = Math.min(leaderBoard.length, 10);
+                boardLength = null == teamScores ? boardLength + 24 * displayCount : boardLength + 180;
                 var scaleFactor = Math.min(0.22*canvasHeight, Math.min(200, .3 * canvasWidth)) / 200;
                 lbCanvas.width = 200 * scaleFactor;
                 lbCanvas.height = boardLength * scaleFactor;
@@ -1021,7 +1022,7 @@
                 lbTitleHeight = 40 * scaleFactor;
                 var b;
                 if (null == teamScores) {
-                    for (ctx.font = "20px Ubuntu", b = 0; b < leaderBoard.length; ++b) {
+                    for (ctx.font = "20px Ubuntu", b = 0; b < displayCount; ++b) {
                         c = stripSkinPrefix(leaderBoard[b].name || "An unnamed cell");
                         if (!showName) {
                             c = "An unnamed cell";
