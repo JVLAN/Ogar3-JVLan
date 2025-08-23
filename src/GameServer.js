@@ -338,7 +338,7 @@ $(document).on('keyup', function(input) {
     }
 
     #nick, #locationKnown #region {
-        width: 65%;
+        width: 100%;
         float: left;
     }
 
