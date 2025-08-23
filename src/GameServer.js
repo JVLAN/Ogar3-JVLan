@@ -264,13 +264,19 @@ $(document).on('keyup', function(input) {
     }
 
     .btn-play {
-        width: 72%;
+        width: 70%;
         float: left;
     }
 
-    .btn-settings, .btn-skin {
+    .btn-settings {
         width: 13%;
         float: right;
+    }
+
+    .btn-skin {
+        width: 13%;
+        float: right;
+        margin-right: 2%;
     }
 
     .btn-spectate {
@@ -278,21 +284,17 @@ $(document).on('keyup', function(input) {
         float: right;
     }
 
-    .btn-skin img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-    }
-
     #skinPicker {
         display: none;
         margin: 6px;
         text-align: center;
+        max-height: 220px;
+        overflow-y: auto;
     }
 
     #skinPicker .skin-option {
-        width: 40px;
-        height: 40px;
+        width: 50px;
+        height: 50px;
         padding: 0;
         margin: 2px;
         border: none;
@@ -306,9 +308,8 @@ $(document).on('keyup', function(input) {
     }
 
     #skinPicker .skin-option.selected {
-        border: 2px solid #fff;
+        box-shadow: 0 0 0 2px #00f;
         border-radius: 50%;
-        box-sizing: border-box;
     }
 
     #adsBottom {
@@ -444,7 +445,7 @@ $(document).on('keyup', function(input) {
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();$('#skinPicker').hide();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
-                <button id="skinBtn" class="btn btn-info btn-skin"><img id="skinPreview" src="/skins/blank.png"/></button>
+                <button id="skinBtn" class="btn btn-info btn-skin"><i class="glyphicon glyphicon-adjust"></i></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -512,8 +513,6 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
     $('#skinPicker').on('click', '.skin-option', function(e){
         e.preventDefault();
         var skin = $(this).data('skin');
-        var img = skin ? '/skins/' + skin + '.png' : '/skins/blank.png';
-        $('#skinPreview').attr('src', img);
         setSkin(skin);
         $('#skinPicker .skin-option').removeClass('selected');
         $(this).addClass('selected');
