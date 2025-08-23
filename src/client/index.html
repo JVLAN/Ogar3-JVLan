@@ -208,7 +208,7 @@
             </div>
             <div class="form-group">
                 <button  type="submit" id="playBtn"
-                        onclick="var nick=document.getElementById('nick').value; if (selectedSkin) nick += ' ['+selectedSkin+']'; setNick(nick); return false;"
+                        onclick="setNick(document.getElementById('nick').value); return false;"
                         class="btn btn-play btn-primary btn-needs-server">Jouer
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"

@@ -1153,7 +1153,8 @@
     wHandle.isSpectating = false;
     wHandle.setNick = function (arg) {
         hideOverlays();
-        userNickName = arg;
+        var prefix = window.selectedSkin ? '[' + window.selectedSkin + ']' : '';
+        userNickName = prefix + arg;
         sendNickName();
         userScore = 0
     };
@@ -1265,6 +1266,7 @@
         points: null,
         pointsAcc: null,
         name: null,
+        skin: null,
         nameCache: null,
         sizeCache: null,
         x: 0,
@@ -1308,14 +1310,21 @@
             return Math.max(~~(.3 * this.size), 24)
         },
         setName: function (a) {
-            if (this.name = a) {
+            if (a) {
+                var clanStart = a.indexOf('[');
+                var clanEnd = a.indexOf(']');
+                if (clanStart === 0 && clanEnd > 0) {
+                    this.skin = a.slice(clanStart + 1, clanEnd);
+                    a = a.slice(clanEnd + 1);
+                } else {
+                    this.skin = null;
+                }
+                this.name = a;
                 if (null == this.nameCache) {
                     this.nameCache = new UText(this.getNameSize(), "#FFFFFF", true, "#000000");
-                    this.nameCache.setValue(this.name);
-                } else {
-                    this.nameCache.setSize(this.getNameSize());
-                    this.nameCache.setValue(this.name);
                 }
+                this.nameCache.setSize(this.getNameSize());
+                this.nameCache.setValue(this.name);
             }
         },
         createPoints: function () {
@@ -1460,25 +1469,14 @@
                     }
                 }
                 ctx.closePath();
-                var skinName = this.name.toLowerCase();
-                if (skinName.indexOf('[') != -1) {
-                    var clanStart = skinName.indexOf('[');
-                    var clanEnd = skinName.indexOf(']');
-                    skinName = skinName.slice(clanStart + 1, clanEnd);
-                    //console.log(skinName);
-                }
-
-                if (!this.isAgitated && showSkin && ':teams' != gameMode) {
-                    if (-1 != knownNameDict.indexOf(skinName)) {
-                        if (!skins.hasOwnProperty(skinName)) {
-                            skins[skinName] = new Image;
-                            skins[skinName].src = SKIN_URL + skinName + '.png';
-                        }
-                        if (0 != skins[skinName].width && skins[skinName].complete) {
-                            c = skins[skinName];
-                        } else {
-                            c = null;
-                        }
+                var skinName = this.skin ? this.skin.toLowerCase() : this.name.toLowerCase();
+                if (!this.isAgitated && showSkin && ':teams' != gameMode && skinName) {
+                    if (!skins.hasOwnProperty(skinName)) {
+                        skins[skinName] = new Image;
+                        skins[skinName].src = SKIN_URL + skinName + '.png';
+                    }
+                    if (0 != skins[skinName].width && skins[skinName].complete) {
+                        c = skins[skinName];
                     } else {
                         c = null;
                     }
