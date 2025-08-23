@@ -42,7 +42,7 @@
 </div>
 </div>
 <div class="form-group">
-<button type="submit" id="playBtn" onclick="setNick(document.getElementById('nick').value); return false;" class="btn btn-play btn-primary btn-needs-server">Jouer</button>
+<button type="submit" id="playBtn" onclick="var n=document.getElementById('nick');if(!n.value.trim()){n.style.borderColor='red';return false;}n.style.borderColor='';setNick(n.value);return false;" class="btn btn-play btn-primary btn-needs-server">Jouer</button>
 <button onclick="$('#settings, #instructions').toggle();return false;" class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
 <br clear="all">
 </div>
@@ -80,8 +80,17 @@
 <div style="font-family:'Ubuntu'">&nbsp;</div>
 <script type="text/javascript">
 
-	connect("ws://" + window.location.hostname + ":" + window.location.port)
-	//connect("wss://ogar-jmouloude42.c9.io/")
+        $('input').keypress(function(e){
+            if(e.which=='13'){
+                e.preventDefault();
+                var n=document.getElementById('nick');
+                if(!n.value.trim()){n.style.borderColor='red';return;}
+                n.style.borderColor='';
+                setNick(n.value);
+            }
+        });
+        connect("ws://" + window.location.hostname + ":" + window.location.port)
+        //connect("wss://ogar-jmouloude42.c9.io/")
 </script>
 </body></html>
 

@@ -234,7 +234,7 @@
             </div>
             <div class="form-group">
                 <button  type="submit" id="playBtn"
-                        onclick="setNick(document.getElementById('nick').value); return false;"
+                        onclick="var n=document.getElementById('nick');if(!n.value.trim()){n.style.borderColor='red';return false;}n.style.borderColor='';setNick(n.value);return false;"
                         class="btn btn-play btn-primary btn-needs-server">Jouer
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();$('#skinPicker').hide();return false;"
@@ -314,7 +314,13 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
     $('input').keypress(function(e) {
         if (e.which == '13') {
             e.preventDefault();
-            if (!isSpectating) setNick(document.getElementById('nick').value);
+            var n = document.getElementById('nick');
+            if (!n.value.trim()) {
+                n.style.borderColor = 'red';
+                return;
+            }
+            n.style.borderColor = '';
+            if (!isSpectating) setNick(n.value);
         }
     });
 </script>
