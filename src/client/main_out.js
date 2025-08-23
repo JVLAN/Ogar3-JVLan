@@ -1061,7 +1061,7 @@
         var lines = ["Placement,Points,Name"];
         for (var i = 0; i < leaderBoard.length; i++) {
             var entry = leaderBoard[i];
-            var name = entry.name || "An unnamed cell";
+            var name = stripSkinPrefix(entry.name) || "An unnamed cell";
             var points = entry.score !== undefined ? entry.score : "";
             lines.push((i + 1) + "," + points + "," + name.replace(/,/g, ""));
         }
