@@ -42,7 +42,7 @@
 </div>
 </div>
 <div class="form-group">
-<button type="submit" id="playBtn" onclick="setNick(document.getElementById('nick').value); return false;" class="btn btn-play btn-primary btn-needs-server">Play</button>
+<button type="submit" id="playBtn" onclick="setNick(document.getElementById('nick').value); return false;" class="btn btn-play btn-primary btn-needs-server">Jouer</button>
 <button onclick="$('#settings, #instructions').toggle();return false;" class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
 <br clear="all">
 </div>
@@ -53,10 +53,10 @@
 </div>
 <div style="margin: 6px;">
 <label><input onchange="setSkins(!$(this).is(':checked'));" type="checkbox"> No skins</label>
-<label><input onchange="setNames(!$(this).is(':checked'));" type="checkbox"> No names</label>
-<label><input onchange="setDarkTheme($(this).is(':checked'));" type="checkbox"> Dark Theme</label>
-<label><input onchange="setColors($(this).is(':checked'));" type="checkbox"> No colors</label>
-<label><input onchange="setShowMass($(this).is(':checked'));" type="checkbox"> Show mass</label>
+<label><input onchange="setNames(!$(this).is(':checked'));" type="checkbox"> Pas de pseudo</label>
+<label><input onchange="setDarkTheme($(this).is(':checked'));" type="checkbox"> Thème Sombre</label>
+<label><input onchange="setColors($(this).is(':checked'));" type="checkbox"> Sans couleurs</label>
+<label><input onchange="setShowMass($(this).is(':checked'));" type="checkbox"> Afficher la masse</label>
 </div>
 </div>
 </form>
