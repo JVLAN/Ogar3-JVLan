@@ -1229,7 +1229,7 @@
         scoreText = null,
         skins = {},
         knownNameDict = "1jvlandark;1jvlanwhite;1switzerland;2ch.hk;8;8ch;9gag;argentina;austria;ayy-lmao;bait;bangladesh;belgium;blank;bosnia;botswana;brazil;bulba;bulgaria;byzantium;cambodia;canada;char;chile;china;cia;croatia;cuba;denmark;doge;earth;estonia;european-union;facebook;facepunch;france;germany;greece;hong-kong;hungary;imperial-japan;india;indiana;indonesia;ireland;italy;jamaica;japan;latvia;lithuania;luxembourg;maldivas;mansuy;mars;mexico;minhvu;moon;nasa;netherlands;nigeria;north-korea;norway;origin;pakistan;peru;piccolo;pika;pokerface;poland;portugal;prussia;qing-dynasty;quebec;reddit;romania;russia;sanik;scotland;sealand;sir;somalia;south-korea;spain;squi;statik;steam;stussy;sweden;taiwan;texas;thailand;tumblr;turkey;ukraine;united-kingdom;usa;venezuela;wojak;yaranaika".split(";"),
-        knownNameDict_noDisp = ["8", "nasa"],
+        knownNameDict_noDisp = knownNameDict.filter(function(name) { return "blank" !== name; }),
         ib = ["_canvas'blob"];
     wHandle.knownNameDict = knownNameDict;
     Cell.prototype = {
