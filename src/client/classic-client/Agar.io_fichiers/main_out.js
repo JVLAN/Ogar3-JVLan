@@ -612,6 +612,13 @@
         else {
             var Y = null;
             f.setNick = function(a) {
+                if (!a.trim()) {
+                    var b = f.document.getElementById("nick");
+                    if (b) b.style.border = "2px solid red";
+                    return
+                }
+                var b = f.document.getElementById("nick");
+                if (b) b.style.border = "";
                 Ea();
                 D = a;
                 Ha();
