@@ -492,7 +492,7 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
     $.get('/skinlist', function(data){
         availableSkins = data;
         data.forEach(function(s){
-            if (knownNameDict.indexOf(s) === -1) knownNameDict.push(s);
+            if (window.knownNameDict.indexOf(s) === -1) window.knownNameDict.push(s);
         });
         var list = ['blank'].concat(data.filter(function(s){ return s !== 'blank'; }));
         var menu = $('#skinMenu').empty();
