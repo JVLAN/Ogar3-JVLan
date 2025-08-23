@@ -52,14 +52,19 @@
         margin-bottom: 0px;
     }
 
-    .btn-play, .btn-settings, .btn-spectate {
+    .btn-play, .btn-skin, .btn-settings, .btn-spectate {
         display: block;
         height: 35px;
     }
 
     .btn-play {
-        width: 85%;
+        width: 74%;
         float: left;
+    }
+
+    .btn-skin {
+        width: 13%;
+        float: right;
     }
 
     .btn-settings {
@@ -70,6 +75,26 @@
     .btn-spectate {
         display: block;
         float: right;
+    }
+
+    #skinList {
+        display: none;
+        margin: 6px;
+        text-align: center;
+    }
+
+    #skinList img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 3px;
+        cursor: pointer;
+    }
+
+    #skinPreview {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
     }
 
     #adsBottom {
@@ -205,6 +230,9 @@
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
+                <button onclick="toggleSkinBox();return false;" class="btn btn-info btn-skin">
+                        <img id="skinPreview" src="blocker.png" alt="skin"/>
+                </button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -220,6 +248,7 @@
                 </div>
             </div>
         </form>
+        <div id="skinList"></div>
         <div id="instructions">
             <hr/>
             <center><span class="text-muted">
@@ -254,6 +283,43 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
             if (!isSpectating) setNick(document.getElementById('nick').value);
         }
     });
+    function toggleSkinBox() {
+        $('#skinList').toggle();
+        if ($('#skinList').is(':visible')) {
+            loadSkins();
+        }
+    }
+    function loadSkins() {
+        $.ajax({
+            type: 'POST',
+            dataType: 'json',
+            url: 'checkdir.php',
+            data: {action: 'list'},
+            success: function (data) {
+                var names = [];
+                try {
+                    names = JSON.parse(data['names']);
+                } catch (e) {}
+                var container = $('#skinList').empty();
+                for (var i = 0; i < names.length; i++) {
+                    $('<img/>', {
+                        src: '/skins/' + names[i] + '.png',
+                        alt: names[i],
+                        title: names[i]
+                    }).appendTo(container).click((function(name){
+                        return function(){ selectSkin(name); };
+                    })(names[i]));
+                }
+            }
+        });
+    }
+    function selectSkin(name) {
+        var nick = $('#nick');
+        var current = nick.val().replace(/^\[[^\]]*\]/, '');
+        nick.val('[' + name + ']' + current);
+        $('#skinPreview').attr('src', '/skins/' + name + '.png');
+        $('#skinList').hide();
+    }
 </script>
 
 
