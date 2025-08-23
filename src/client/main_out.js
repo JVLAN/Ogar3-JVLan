@@ -13,7 +13,8 @@
     var SKIN_URL = "/skins/";//skins folder
 
 
-    var touchX, touchY,
+    var selectedSkin = null,
+        touchX, touchY,
     // is this running in a touch capable environment?
         touchable = 'createTouch' in document,
         touches = []; // array of touch vectors
@@ -1151,9 +1152,12 @@
     var wCanvas = document.createElement("canvas");
     var playerStat = null;
     wHandle.isSpectating = false;
+    wHandle.setSkin = function (name) {
+        selectedSkin = name;
+    };
     wHandle.setNick = function (arg) {
         hideOverlays();
-        userNickName = arg;
+        userNickName = selectedSkin ? "[" + selectedSkin + "]" + arg : arg;
         sendNickName();
         userScore = 0
     };

@@ -103,10 +103,24 @@ GameServer.prototype.start = function() {
     
     
     var serve = serveStatic(__dirname);
-    
+
     var hserver = http.createServer(function(req, res){
-      var done = finalhandler(req, res)
-      serve(req, res, done)
+      if (req.url === '/skinlist') {
+        fs.readdir(__dirname + '/skins', function(err, files) {
+          if (err) {
+            res.writeHead(500);
+            res.end('[]');
+            return;
+          }
+          var list = files.filter(function(f){ return /\.png$/i.test(f); })
+                          .map(function(f){ return f.replace(/\.png$/i,''); });
+          res.setHeader('Content-Type','application/json');
+          res.end(JSON.stringify(list));
+        });
+      } else {
+        var done = finalhandler(req, res)
+        serve(req, res, done)
+      }
     });
     if(this.multi){
     hserver.listen(this.port);
