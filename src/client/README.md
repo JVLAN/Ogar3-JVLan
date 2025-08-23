@@ -20,7 +20,7 @@ Once everything is set up, open index.html in your browser. If everything is wor
 Replace the CONNECTION_URL with your own ip and port in main_out.js
 
 ### Upload Custom Skins
-The upload module does two things. The first is to upload a skin into the skins folder. The second is that the client fetches the list of available skins from the server's `/skinlist` endpoint and adds them into `knownNameDict` so the skins can be loaded.
+The upload module does two things. The first is to upload a skin into the skins folder. The second is that the client fetches the list of available skins from the server's `/skinlist` endpoint, adds them into `knownNameDict`, and populates the skin selection menu so the skins can be loaded.
 
 To make this feature work, you need to give `upload.php` privilege to read the skins folder.
 

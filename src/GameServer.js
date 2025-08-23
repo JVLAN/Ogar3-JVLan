@@ -284,6 +284,31 @@ $(document).on('keyup', function(input) {
         border-radius: 50%;
     }
 
+    #skinMenu {
+        position: absolute;
+        display: none;
+        background: #fff;
+        border: 1px solid #ccc;
+        padding: 5px;
+        border-radius: 5px;
+        z-index: 10;
+    }
+
+    #skinMenu .skin-option {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        margin: 2px;
+        border: none;
+        background: transparent;
+    }
+
+    #skinMenu .skin-option img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+    }
+
     #adsBottom {
         position: absolute;
         left: 0;
@@ -417,7 +442,7 @@ $(document).on('keyup', function(input) {
                 </button>
                 <button onclick="$('#settings, #instructions').toggle();return false;"
                         class="btn btn-info btn-settings"><i class="glyphicon glyphicon-cog"></i></button>
-                <button id="skinBtn" class="btn btn-info btn-skin"><img id="skinPreview"/></button>
+                <button id="skinBtn" class="btn btn-info btn-skin"><img id="skinPreview" src="/skins/blank.png"/></button>
                 <br clear="both"/>
             </div>
             <div id="settings" class="checkbox" style="display:none;">
@@ -457,29 +482,44 @@ Appuie sur <b>W</b> pour éjecter un peu de masse<br/>
 
 <div style="font-family:'Ubuntu'">&nbsp;</div>
 
+<div id="skinMenu"></div>
+
 
 </body>
 
 <script type="text/javascript">
     var availableSkins = [];
-    var skinIndex = -1;
     $.get('/skinlist', function(data){
         availableSkins = data;
         data.forEach(function(s){
             if (knownNameDict.indexOf(s) === -1) knownNameDict.push(s);
         });
+        var list = ['blank'].concat(data.filter(function(s){ return s !== 'blank'; }));
+        var menu = $('#skinMenu').empty();
+        list.forEach(function(s){
+            var btn = $('<button>').addClass('skin-option').data('skin', s === 'blank' ? null : s);
+            btn.append($('<img>').attr('src','/skins/' + s + '.png'));
+            menu.append(btn);
+        });
     });
     $('#skinBtn').click(function(e){
         e.preventDefault();
-        if (!availableSkins.length) return;
-        skinIndex = (skinIndex + 1) % (availableSkins.length + 1);
-        if (skinIndex === 0) {
-            $('#skinPreview').attr('src','');
-            setSkin(null);
+        var btnOffset = $('#skinBtn').offset();
+        $('#skinMenu').css({top: btnOffset.top + $('#skinBtn').outerHeight(), left: btnOffset.left}).toggle();
+    });
+    $('#skinMenu').on('click', '.skin-option', function(){
+        var skin = $(this).data('skin');
+        if (skin) {
+            $('#skinPreview').attr('src','/skins/' + skin + '.png');
         } else {
-            var s = availableSkins[skinIndex-1];
-            $('#skinPreview').attr('src','/skins/' + s + '.png');
-            setSkin(s);
+            $('#skinPreview').attr('src','/skins/blank.png');
+        }
+        setSkin(skin);
+        $('#skinMenu').hide();
+    });
+    $(document).click(function(e){
+        if (!$(e.target).closest('#skinBtn, #skinMenu').length) {
+            $('#skinMenu').hide();
         }
     });
     $('input').keypress(function(e) {
