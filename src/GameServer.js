@@ -2,6 +2,7 @@
 var WebSocket = require('ws');
 var fs = require("fs");
 var ini = require('./modules/ini.js');
+var path = require('path');
 
 // Project imports
 var Packet = require('./packet');
@@ -103,10 +104,25 @@ GameServer.prototype.start = function() {
     
     
     var serve = serveStatic(__dirname);
-    
+
     var hserver = http.createServer(function(req, res){
-      var done = finalhandler(req, res)
-      serve(req, res, done)
+      if (req.url === '/skins/list') {
+        fs.readdir(path.join(__dirname, 'skins'), function(err, files) {
+          if (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end('[]');
+            return;
+          }
+          var list = files.filter(function(f){ return f.endsWith('.png'); })
+                           .map(function(f){ return f.replace(/\.png$/, ''); });
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(list));
+        });
+      } else {
+        var done = finalhandler(req, res);
+        serve(req, res, done);
+      }
     });
     if(this.multi){
     hserver.listen(this.port);
