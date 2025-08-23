@@ -121,13 +121,18 @@ default:
 
 PacketHandler.prototype.setNickname = function(newNick) {
     var client = this.socket.playerTracker;
+    newNick = (newNick || "").trim();
+    if (newNick.length === 0) {
+        this.socket.sendPacket(new Packet.Message("Please enter a nickname."));
+        return;
+    }
     if (client.cells.length < 1) {
         // If client has no cells... then spawn a player
         this.gameServer.spawnPlayer(client);
-        
+
         // Turn off spectate mode
         client.spectate = false;
     }
-	client.setName(newNick);
+    client.setName(newNick);
 }
 
