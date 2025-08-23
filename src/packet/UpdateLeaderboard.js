@@ -21,7 +21,7 @@ UpdateLeaderboard.prototype.build = function() {
                 }
 
                 var item = lb[i];
-                bufferSize += 4; // Element ID
+                bufferSize += 8; // Element ID + Score
                 bufferSize += item.getName() ? item.getName().length * 2 : 0; // Name
                 bufferSize += 2; // Name terminator
 
@@ -43,13 +43,17 @@ UpdateLeaderboard.prototype.build = function() {
                 }
 
                 var item = lb[i];
-                
+
                 var nodeID = 0; // Get node id of player's 1st cell
                 if (item.cells[0]) {
                     nodeID = item.cells[0].nodeId;
                 }
-                
+
                 view.setUint32(offset, nodeID, true);
+                offset += 4;
+
+                // Send score
+                view.setUint32(offset, item.getScore(false) >>> 0, true);
                 offset += 4;
 
                 // Set name

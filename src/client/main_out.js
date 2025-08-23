@@ -64,7 +64,13 @@
             mainCanvas.addEventListener( 'touchend', onTouchEnd, false );
              }
 
-        mainCanvas.onmouseup = function () {
+        mainCanvas.onmouseup = function (event) {
+            var rect = mainCanvas.getBoundingClientRect();
+            var x = event.clientX - rect.left;
+            var y = event.clientY - rect.top;
+            if (lbCanvas && x >= lbPosX && x <= lbPosX + lbCanvas.width && y >= lbPosY && y <= lbPosY + lbTitleHeight) {
+                downloadLeaderboardCSV();
+            }
         };
         if (/firefox/i.test(navigator.userAgent)) {
             document.addEventListener("DOMMouseScroll", handleWheel, false);
@@ -495,8 +501,11 @@
                 for (i = 0; i < LBplayerNum; ++i) {
                     var nodeId = msg.getUint32(offset, true);
                     offset += 4;
+                    var score = msg.getUint32(offset, true);
+                    offset += 4;
                     leaderBoard.push({
                         id: nodeId,
+                        score: score,
                         name: getString()
                     })
                 }
@@ -867,7 +876,11 @@
             ctx.restore()
         }
         ctx.restore();
-        lbCanvas && lbCanvas.width && ctx.drawImage(lbCanvas, canvasWidth - lbCanvas.width - 10, 10); // draw Leader Board
+        if (lbCanvas && lbCanvas.width) {
+            lbPosX = canvasWidth - lbCanvas.width - 10;
+            lbPosY = 10;
+            ctx.drawImage(lbCanvas, lbPosX, lbPosY); // draw Leader Board
+        }
         if (chatCanvas != null) ctx.drawImage(chatCanvas, 0, canvasHeight - chatCanvas.height - 50); // draw Leader Board
 
         userScore = Math.max(userScore, calcUserScore());
@@ -1004,6 +1017,7 @@
                 var c = "Score";
                 ctx.font = "30px Ubuntu";
                 ctx.fillText(c, 100 - ctx.measureText(c).width / 2, 40);
+                lbTitleHeight = 40 * scaleFactor;
                 var b;
                 if (null == teamScores) {
                     for (ctx.font = "20px Ubuntu", b = 0; b < leaderBoard.length; ++b) {
@@ -1041,6 +1055,25 @@
             }
     }
 
+    function downloadLeaderboardCSV() {
+        if (!leaderBoard.length) return;
+        var lines = ["Placement,Points,Name"];
+        for (var i = 0; i < leaderBoard.length; i++) {
+            var entry = leaderBoard[i];
+            var name = entry.name || "An unnamed cell";
+            var points = entry.score !== undefined ? entry.score : "";
+            lines.push((i + 1) + "," + points + "," + name.replace(/,/g, ""));
+        }
+        var csvContent = lines.join("\n");
+        var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "leaderboard.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
     function Cell(uid, ux, uy, usize, ucolor, uname) {
         this.id = uid;
         this.ox = this.x = ux;
@@ -1063,7 +1096,7 @@
 
     var localProtocol = wHandle.location.protocol,
         localProtocolHttps = "https:" == localProtocol;
-    var nCanvas, ctx, mainCanvas, lbCanvas, chatCanvas, canvasWidth, canvasHeight, qTree = null,
+    var nCanvas, ctx, mainCanvas, lbCanvas, chatCanvas, canvasWidth, canvasHeight, lbPosX = 0, lbPosY = 0, lbTitleHeight = 0, qTree = null,
         ws = null,
         nodeX = 0,
         nodeY = 0,
