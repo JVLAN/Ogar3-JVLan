@@ -123,7 +123,7 @@ PacketHandler.prototype.setNickname = function(newNick) {
     var client = this.socket.playerTracker;
     newNick = (newNick || "").trim();
     if (newNick.length === 0) {
-        this.socket.sendPacket(new Packet.Message("Please enter a nickname."));
+        this.socket.sendPacket(new Packet.Message("S'il te plaît, entre ton pseudo JVLAN."));
         return;
     }
     if (client.cells.length < 1) {
