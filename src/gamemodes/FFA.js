@@ -45,6 +45,9 @@ FFA.prototype.updateLB = function(gameServer) {
             continue;
         }
 
+        // Ensure score is recalculated before leaderboard sorting
+        player.getScore(true);
+
         this.leaderboardAddSort(player, lb);
     }
 
